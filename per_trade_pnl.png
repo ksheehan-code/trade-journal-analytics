@@ -1,0 +1,9 @@
+date_open,date_close,asset,market,direction,net_pl,thesis,outcome
+2024-11-08,2024-11-08,NEIROSOL,Crypto,long,-1000,Trend-following entry; momentum failed to confirm,Loss cut quickly
+2024-11-13,2024-11-13,PEANUT,Crypto,long,-1000,Momentum entry; no follow-through,Loss cut quickly
+2024-11-13,2024-11-20,PNUT,Crypto,long,9000,2021-cycle asset rotation; ran +450% before exit,Let the winner run
+2024-11-13,2024-11-15,GFAL,Crypto,short,-800,Bear flag rejecting overhead resistance,As expected
+2025-02-23,2025-03-02,KAITO,Crypto,long,8589,Target 1B market cap; 2x then exit,Bear flag pre-1B; forced exit +38% gross
+2025-07-17,2025-08-22,SOL,Crypto,long,2049,Trade local lows toward ~$205 divergence,Exited into strength +12% gross
+2025-09-02,2025-09-24,ETHD,Inverse ETF,short,241,Short ETH ~30% off Aug ATH toward 21W MA,Closed flat-positive +0.96%
+2025-10-03,2025-10-29,BITU,Leveraged ETF,long,-4401,Ride seasonal BTC dominance through October,Thesis failed -17.6% loss taken

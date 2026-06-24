@@ -1,0 +1,79 @@
+"""Charts for a trade journal: equity curve and per-trade P/L.
+
+Uses a non-interactive Matplotlib backend so it runs in CI and headless
+environments. Each function returns the saved file path.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from .journal import TradeJournal  # noqa: E402
+
+WIN = "#1b7f5c"
+LOSS = "#b23a48"
+LINE = "#2d4a63"
+GRID = "#e4e7eb"
+
+
+def _style(ax) -> None:
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(axis="y", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def equity_curve(journal: TradeJournal, path: str | Path, starting_equity: float = 0.0) -> Path:
+    """Plot cumulative realized equity over the close dates."""
+    curve = journal.equity_curve(starting_equity)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.plot(curve.index, curve.values, color=LINE, linewidth=2, marker="o", markersize=4)
+    ax.fill_between(curve.index, starting_equity, curve.values, alpha=0.08, color=LINE)
+    ax.axhline(starting_equity, color="#9aa5b1", linewidth=1, linestyle="--")
+    ax.set_title("Cumulative realized P/L", fontsize=13, fontweight="bold", loc="left")
+    ax.set_ylabel("Equity (USD)")
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}")
+    _style(ax)
+    fig.autofmt_xdate()
+    fig.tight_layout()
+    path = Path(path)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return path
+
+
+def per_trade_pnl(journal: TradeJournal, path: str | Path) -> Path:
+    """Bar chart of each closed trade's P/L, colored by win/loss."""
+    df = journal.trades
+    labels = df["asset"].tolist()
+    values = df["net_pl"].tolist()
+    colors = [WIN if v >= 0 else LOSS for v in values]
+
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    bars = ax.bar(range(len(values)), values, color=colors)
+    ax.axhline(0, color="#52606d", linewidth=1)
+    ax.set_xticks(range(len(labels)))
+    ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=9)
+    ax.set_title("Realized P/L by position", fontsize=13, fontweight="bold", loc="left")
+    ax.set_ylabel("Net P/L (USD)")
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}")
+    for bar, v in zip(bars, values):
+        offset = 250 if v >= 0 else -250
+        ax.annotate(
+            f"${v:,.0f}",
+            (bar.get_x() + bar.get_width() / 2, v + offset),
+            ha="center",
+            va="bottom" if v >= 0 else "top",
+            fontsize=8,
+        )
+    _style(ax)
+    fig.tight_layout()
+    path = Path(path)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return path

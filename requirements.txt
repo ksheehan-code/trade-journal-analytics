@@ -1,0 +1,90 @@
+# trade-journal-analytics
+
+Reproducible performance analytics for a documented trading book. Point it at a
+CSV of closed positions and it computes the standard track-record metrics - win
+rate, profit factor, expectancy, payoff ratio, drawdown, and a by-year
+breakdown - then renders a Markdown report and two charts. Nothing is
+hand-entered: every published number is derived from the raw log by code, and a
+test locks the output to the record so the two can never drift apart.
+
+The sample data in `data/trades.csv` is a real, fully disclosed eight-position
+book (Nov 2024 – Oct 2025): a 50% hit rate carried to a **2.76 profit factor** by
+cutting losers small and letting a couple of high-conviction winners run.
+
+## Quickstart
+
+```bash
+pip install -r requirements.txt
+python -m tradejournal data/trades.csv --outdir reports
+```
+
+```
+  Positions        8
+  Net realized P/L $12,678
+  Win rate         50%
+  Profit factor    2.76x
+  Expectancy       $1,585 / trade
+  Payoff ratio     2.76x
+  Max drawdown     -$4,401
+```
+
+Outputs land in `reports/`: `report.md`, `equity_curve.png`, `per_trade_pnl.png`.
+
+## As a library
+
+```python
+from tradejournal import TradeJournal
+
+journal = TradeJournal.from_csv("data/trades.csv")
+s = journal.summary()
+print(s.profit_factor, s.expectancy)      # 2.76x, $1,585
+print(journal.by_year()[2024].win_rate)   # 0.25
+journal.equity_curve()                     # pandas Series indexed by close date
+```
+
+## Input format
+
+A CSV with one row per closed position. Required columns: `date_close`, `asset`,
+`net_pl`. Optional and used when present: `date_open`, `market`, `direction`,
+`thesis`, `outcome`.
+
+```csv
+date_open,date_close,asset,market,direction,net_pl,thesis,outcome
+2024-11-13,2024-11-20,PNUT,Crypto,long,9000,2021-cycle asset rotation,Let the winner run
+```
+
+## Metrics
+
+All defined in `tradejournal/metrics.py` as pure, dependency-free functions:
+
+| Metric | Definition |
+|---|---|
+| Win rate | winning trades / total trades |
+| Profit factor | gross profit / gross loss |
+| Expectancy | net P/L / number of trades |
+| Payoff ratio | average win / average loss |
+| Max drawdown | largest peak-to-trough drop in cumulative equity |
+
+A win is strictly positive P/L; a loss strictly negative; a scratch (0) counts
+toward the trade total but neither bucket.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+`test_reconciles_to_published_record` asserts the package reproduces the headline
+figures from the published track record. If a metric definition ever changes,
+that test fails first.
+
+## Scope & disclaimer
+
+Realized, pretax, single personal account. The method is discretionary, not
+systematic or backtested, and the sample is small by design. Past results do not
+indicate future returns. This is a personal record and tooling, not investment
+advice.
+
+## License
+
+MIT - see [LICENSE](LICENSE).
